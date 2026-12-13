@@ -185,16 +185,19 @@ jobs:
       - name: Create Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # A release published from the GitHub UI already exists when this runs: keep it.
         run: |
-          gh release create ${{ steps.tag.outputs.tag }} \
-            --title "${{ steps.tag.outputs.tag }}" \
-            --generate-notes
+          if ! gh release view ${{ steps.tag.outputs.tag }} >/dev/null 2>&1; then
+            gh release create ${{ steps.tag.outputs.tag }} \
+              --title "${{ steps.tag.outputs.tag }}" \
+              --generate-notes
+          fi
 
       - name: Upload installer to release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload ${{ steps.tag.outputs.tag }} dist/install.yaml
+          gh release upload --clobber ${{ steps.tag.outputs.tag }} dist/install.yaml
 
       - name: Create or update 'latest' release
         env:
